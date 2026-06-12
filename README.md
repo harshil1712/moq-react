@@ -1,73 +1,150 @@
-# React + TypeScript + Vite
+# MoQ Live Broadcast
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A live broadcasting app built with [Media over QUIC (MoQ)](https://moq.dev) Draft 14, running on Cloudflare's global network.
 
-Currently, two official plugins are available:
+## What is MoQ?
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Media over QUIC is a next-generation live media protocol that delivers WebRTC-like latency without the constraints of WebRTC. It uses QUIC for prioritization and partial reliability, WebTransport for browser connectivity, and WebCodecs for hardware-accelerated encoding/decoding.
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Live Broadcasting** — Stream your camera, microphone, or screen share
+- **Live Playback** — Watch broadcasts with low-latency QUIC delivery
+- **Room-based** — Join broadcasts by room name
+- **Dark UI** — Clean, responsive interface with live status indicators
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| Layer | Technology |
+|-------|-----------|
+| Framework | React 19 + TypeScript |
+| Build | Vite + Cloudflare Vite Plugin |
+| Transport | WebTransport / QUIC (MoQ Draft 14) |
+| Media | WebCodecs + Web Audio |
+| Platform | Cloudflare Workers |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## MoQ Dependencies
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- `@moq/publish` — Capture and publish media streams
+- `@moq/watch` — Subscribe and render broadcasts
+- `@moq/net` — WebTransport networking layer
+- `@moq/hang` — Media encoding/decoding
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Browser Requirements
+
+**Chromium-based browsers only** (Chrome, Edge, Arc, etc.)
+
+MoQ requires:
+- [WebTransport](https://developer.mozilla.org/en-US/docs/Web/API/WebTransport_API)
+- [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API)
+
+Both APIs require a [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts) (HTTPS or localhost).
+
+## Quick Start
+
+```bash
+# Install dependencies
+npm install
+
+# Start the dev server
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open `https://localhost:5173` (the dev server uses HTTPS for WebTransport support).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Usage
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Broadcast
+
+1. Switch to **Broadcast** mode
+2. Enter a room name
+3. Choose **Camera + Microphone** or **Screen Share**
+4. Click **Start Broadcast**
+
+Your stream is published to: `https://draft-14.cloudflare.mediaoverquic.com/{room}/broadcast.hang`
+
+### Watch
+
+1. Switch to **Watch** mode
+2. Enter the same room name
+3. Click **Connect**
+
+## Architecture
+
 ```
+Broadcaster (React)          Cloudflare Relay              Viewer (React)
+├─ Camera/Screen capture     ├─ WebTransport endpoint      ├─ Subscribe to broadcast
+├─ WebCodecs encoding    ──► ├─ MoQ Draft 14 fan-out   ──► ├─ WebCodecs decoding
+├─ @moq/publish              └─ Global QUIC delivery       └─ Canvas rendering
+```
+
+## Project Structure
+
+```
+moq-react/
+├── src/
+│   ├── components/
+│   │   ├── Broadcaster.tsx    # Publish camera/screen
+│   │   └── Viewer.tsx         # Subscribe and play
+│   ├── types/
+│   │   └── moq-elements.d.ts  # TypeScript declarations
+│   ├── App.tsx                # Mode toggle (broadcast/watch)
+│   ├── App.css                # Dark theme styles
+│   └── main.tsx               # Entry point
+├── worker/
+│   └── index.ts               # Cloudflare Worker
+├── index.html
+├── package.json
+├── vite.config.ts
+└── wrangler.jsonc             # Cloudflare config
+```
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Build for production |
+| `npm run preview` | Preview the production build |
+| `npm run deploy` | Deploy to Cloudflare Workers |
+| `npm run lint` | Run ESLint |
+
+## Deploy
+
+```bash
+npm run deploy
+```
+
+Requires [Wrangler](https://developers.cloudflare.com/workers/wrangler/) authentication with your Cloudflare account.
+
+## MoQ Relay
+
+This app uses Cloudflare's public MoQ Draft 14 relay:
+
+```
+https://draft-14.cloudflare.mediaoverquic.com
+```
+
+Broadcast paths follow the format: `{room-name}/broadcast.hang`
+
+## Adding React Router
+
+The current app uses a simple mode toggle. To add routing:
+
+```tsx
+// Swap the mode toggle in App.tsx for your router:
+<Route path="/broadcast" element={<Broadcaster />} />
+<Route path="/watch/:roomId" element={<Viewer />} />
+```
+
+## Resources
+
+- [MoQ Documentation](https://moq.dev)
+- [Cloudflare MoQ](https://www.cloudflare.com/media-over-quic/)
+- [moq-dev/moq](https://github.com/moq-dev/moq) — Reference implementation
+- [WebTransport API](https://developer.mozilla.org/en-US/docs/Web/API/WebTransport_API)
+- [WebCodecs API](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API)
+
+## License
+
+MIT
