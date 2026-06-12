@@ -12,6 +12,8 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
+    "@moq/publish": "^0.2.12",
+    "@moq/watch": "^0.2.15",
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
   },
