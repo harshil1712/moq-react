@@ -1,6 +1,12 @@
 # MoQ Live Broadcast
 
-A live broadcasting app built with [Media over QUIC (MoQ)](https://moq.dev) Draft 14, running on Cloudflare's global network.
+A live broadcasting demo app built with [Media over QUIC (MoQ)](https://moq.dev) Draft 14, running on Cloudflare's global network.
+
+> **Warning** — This is a **demo project** for educational purposes.
+>
+> - **MoQ is a draft standard.** The protocol ([IETF Draft 14](https://datatracker.ietf.org/doc/draft-ietf-moq-wg-moq-transport/)) is still evolving — APIs, relay endpoints, and package versions may change without notice.
+> - **No authentication.** Anyone who knows a room name can broadcast or watch. Do not use this for sensitive or private streams.
+> - **Not production-ready.** There is no access control, rate limiting, or error recovery beyond what the MoQ libraries provide out of the box.
 
 ## What is MoQ?
 
@@ -140,7 +146,7 @@ The current app uses a simple mode toggle. To add routing:
 ## Resources
 
 - [MoQ Documentation](https://moq.dev)
-- [Cloudflare MoQ](https://www.cloudflare.com/media-over-quic/)
+- [Cloudflare MoQ](https://blog.cloudflare.com/moq/)
 - [moq-dev/moq](https://github.com/moq-dev/moq) — Reference implementation
 - [WebTransport API](https://developer.mozilla.org/en-US/docs/Web/API/WebTransport_API)
 - [WebCodecs API](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API)

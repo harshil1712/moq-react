@@ -15,11 +15,10 @@ interface MoqPublishProps
 	invisible?: boolean;
 }
 
-interface MoqPublishUiProps
-	extends React.DetailedHTMLProps<
-		React.HTMLAttributes<MoqPublishUi>,
-		MoqPublishUi
-	> {}
+type MoqPublishUiProps = React.DetailedHTMLProps<
+	React.HTMLAttributes<MoqPublishUi>,
+	MoqPublishUi
+>;
 
 interface MoqWatchProps
 	extends React.DetailedHTMLProps<
@@ -37,11 +36,10 @@ interface MoqWatchProps
 	"catalog-format"?: string;
 }
 
-interface MoqWatchUiProps
-	extends React.DetailedHTMLProps<
-		React.HTMLAttributes<MoqWatchUi>,
-		MoqWatchUi
-	> {}
+type MoqWatchUiProps = React.DetailedHTMLProps<
+	React.HTMLAttributes<MoqWatchUi>,
+	MoqWatchUi
+>;
 
 declare module "react" {
 	namespace JSX {
