@@ -189,6 +189,11 @@ body {
 	cursor: not-allowed;
 }
 
+.field-hint {
+	color: #71717a;
+	font-size: 0.6875rem;
+}
+
 .action-btn {
 	padding: 0.5rem 1.25rem;
 	border: none;
@@ -216,6 +221,11 @@ body {
 
 .action-btn.stop:hover {
 	background: #dc2626;
+}
+
+.action-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
 }
 
 /* Broadcast info */

@@ -13,6 +13,8 @@ interface MoqPublishProps
 	source?: "camera" | "screen" | string;
 	muted?: boolean;
 	invisible?: boolean;
+	preview?: "source" | "encoded" | "none";
+	announce?: "always" | "source" | "never";
 }
 
 type MoqPublishUiProps = React.DetailedHTMLProps<
@@ -30,8 +32,11 @@ interface MoqWatchProps
 	paused?: boolean;
 	volume?: number | string;
 	muted?: boolean;
+	visible?: "never" | "always" | string;
 	reload?: boolean;
 	latency?: number | string | "real-time";
+	"latency-min"?: number | string | "real-time";
+	"latency-max"?: number | string | "real-time";
 	jitter?: number | string;
 	"catalog-format"?: string;
 }

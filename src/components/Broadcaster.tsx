@@ -1,19 +1,48 @@
-import { useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import "@moq/publish/element";
 import "@moq/publish/ui";
-
-const RELAY_URL = "https://draft-14.cloudflare.mediaoverquic.com";
+import type MoqPublish from "@moq/publish/element";
+import { CLOUDFLARE_RELAY_URL, type ConnectionStatus } from "../moq";
 
 export function Broadcaster() {
 	const [room, setRoom] = useState("demo-room");
 	const [isLive, setIsLive] = useState(false);
+	const [connectionStatus, setConnectionStatus] =
+		useState<ConnectionStatus>("disconnected");
 	const [source, setSource] = useState<"camera" | "screen">("camera");
+	const publishRef = useRef<MoqPublish>(null);
 
-	const toggleBroadcast = useCallback(() => {
-		setIsLive((prev) => !prev);
-	}, []);
+	const broadcastPath = `${room.trim()}/broadcast.hang`;
 
-	const broadcastPath = `${room}/broadcast.hang`;
+	useEffect(() => {
+		const publish = publishRef.current;
+		if (!isLive || !publish) return;
+
+		publish.url = CLOUDFLARE_RELAY_URL;
+		const unsubscribe = publish.connection.status.watch(setConnectionStatus);
+		return () => {
+			unsubscribe();
+			publish.url = undefined;
+		};
+	}, [isLive]);
+
+	function toggleBroadcast() {
+		if (isLive) {
+			setIsLive(false);
+			setConnectionStatus("disconnected");
+			return;
+		}
+
+		setConnectionStatus("connecting");
+		setIsLive(true);
+	}
+
+	const statusText =
+		connectionStatus === "connected"
+			? "TRANSPORT READY"
+			: connectionStatus === "connecting"
+				? "CONNECTING"
+				: "OFFLINE";
 
 	return (
 		<div className="broadcaster">
@@ -21,11 +50,9 @@ export function Broadcaster() {
 				<h2>Broadcast Live</h2>
 				<div className="status-indicator">
 					<span
-						className={`status-dot ${isLive ? "live" : "offline"}`}
+						className={`status-dot ${connectionStatus === "connected" ? "live" : "offline"}`}
 					/>
-					<span className="status-text">
-						{isLive ? "LIVE" : "OFFLINE"}
-					</span>
+					<span className="status-text">{statusText}</span>
 				</div>
 			</div>
 
@@ -61,6 +88,7 @@ export function Broadcaster() {
 					type="button"
 					className={`action-btn ${isLive ? "stop" : "start"}`}
 					onClick={toggleBroadcast}
+					disabled={!isLive && !room.trim()}
 				>
 					{isLive ? "Stop Broadcast" : "Start Broadcast"}
 				</button>
@@ -70,7 +98,7 @@ export function Broadcaster() {
 				<div className="preview-container">
 					<div className="broadcast-info">
 						<p>
-							<strong>Relay:</strong> {RELAY_URL}
+							<strong>Relay:</strong> {CLOUDFLARE_RELAY_URL}
 						</p>
 						<p>
 							<strong>Broadcast:</strong> {broadcastPath}
@@ -78,7 +106,7 @@ export function Broadcaster() {
 					</div>
 					<moq-publish-ui>
 						<moq-publish
-							url={RELAY_URL}
+							ref={publishRef}
 							name={broadcastPath}
 							source={source}
 						>

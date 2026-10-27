@@ -1,18 +1,47 @@
-import { useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import "@moq/watch/element";
 import "@moq/watch/ui";
-
-const RELAY_URL = "https://draft-14.cloudflare.mediaoverquic.com";
+import type MoqWatch from "@moq/watch/element";
+import { CLOUDFLARE_RELAY_URL, type ConnectionStatus } from "../moq";
 
 export function Viewer() {
 	const [room, setRoom] = useState("demo-room");
 	const [isConnected, setIsConnected] = useState(false);
+	const [connectionStatus, setConnectionStatus] =
+		useState<ConnectionStatus>("disconnected");
+	const watchRef = useRef<MoqWatch>(null);
 
-	const toggleConnection = useCallback(() => {
-		setIsConnected((prev) => !prev);
-	}, []);
+	const broadcastPath = `${room.trim()}/broadcast.hang`;
 
-	const broadcastPath = `${room}/broadcast.hang`;
+	useEffect(() => {
+		const watch = watchRef.current;
+		if (!isConnected || !watch) return;
+
+		watch.url = CLOUDFLARE_RELAY_URL;
+		const unsubscribe = watch.connection.status.watch(setConnectionStatus);
+		return () => {
+			unsubscribe();
+			watch.url = undefined;
+		};
+	}, [isConnected]);
+
+	function toggleConnection() {
+		if (isConnected) {
+			setIsConnected(false);
+			setConnectionStatus("disconnected");
+			return;
+		}
+
+		setConnectionStatus("connecting");
+		setIsConnected(true);
+	}
+
+	const statusText =
+		connectionStatus === "connected"
+			? "TRANSPORT READY"
+			: connectionStatus === "connecting"
+				? "CONNECTING"
+				: "DISCONNECTED";
 
 	return (
 		<div className="viewer">
@@ -20,11 +49,9 @@ export function Viewer() {
 				<h2>Watch Live</h2>
 				<div className="status-indicator">
 					<span
-						className={`status-dot ${isConnected ? "live" : "offline"}`}
+						className={`status-dot ${connectionStatus === "connected" ? "live" : "offline"}`}
 					/>
-					<span className="status-text">
-						{isConnected ? "CONNECTED" : "DISCONNECTED"}
-					</span>
+					<span className="status-text">{statusText}</span>
 				</div>
 			</div>
 
@@ -45,6 +72,7 @@ export function Viewer() {
 					type="button"
 					className={`action-btn ${isConnected ? "stop" : "start"}`}
 					onClick={toggleConnection}
+					disabled={!isConnected && !room.trim()}
 				>
 					{isConnected ? "Disconnect" : "Connect"}
 				</button>
@@ -54,7 +82,7 @@ export function Viewer() {
 				<div className="player-container">
 					<div className="broadcast-info">
 						<p>
-							<strong>Relay:</strong> {RELAY_URL}
+							<strong>Relay:</strong> {CLOUDFLARE_RELAY_URL}
 						</p>
 						<p>
 							<strong>Broadcast:</strong> {broadcastPath}
@@ -62,7 +90,7 @@ export function Viewer() {
 					</div>
 					<moq-watch-ui>
 						<moq-watch
-							url={RELAY_URL}
+							ref={watchRef}
 							name={broadcastPath}
 							className="moq-player"
 						>

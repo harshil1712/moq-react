@@ -4,9 +4,9 @@ A live broadcasting demo app built with [Media over QUIC (MoQ)](https://moq.dev)
 
 > **Warning** — This is a **demo project** for educational purposes.
 >
-> - **MoQ is a draft standard.** The protocol ([IETF Draft 14](https://datatracker.ietf.org/doc/draft-ietf-moq-wg-moq-transport/)) is still evolving — APIs, relay endpoints, and package versions may change without notice.
-> - **No authentication.** Anyone who knows a room name can broadcast or watch. Do not use this for sensitive or private streams.
-> - **Not production-ready.** There is no access control, rate limiting, or error recovery beyond what the MoQ libraries provide out of the box.
+> - **MoQ is a draft standard.** The protocol ([IETF Draft 14](https://datatracker.ietf.org/doc/html/draft-ietf-moq-transport-14)) is still evolving - APIs, relay endpoints, and package versions may change without notice.
+> - **No authentication.** Anyone who knows a room name can broadcast or watch. Do not use this for sensitive streams.
+> - **Not production-ready.** This demo has no access control, rate limiting, or application-level authentication.
 
 ## What is MoQ?
 
@@ -56,7 +56,7 @@ npm install
 npm run dev
 ```
 
-Open `https://localhost:5173` (the dev server uses HTTPS for WebTransport support).
+Open `http://localhost:5173`. Browsers treat localhost as a secure context for WebTransport.
 
 ## Usage
 
@@ -67,13 +67,15 @@ Open `https://localhost:5173` (the dev server uses HTTPS for WebTransport suppor
 3. Choose **Camera + Microphone** or **Screen Share**
 4. Click **Start Broadcast**
 
-Your stream is published to: `https://draft-14.cloudflare.mediaoverquic.com/{room}/broadcast.hang`
+The room maps to the broadcast name `{room}/broadcast.hang`.
 
 ### Watch
 
-1. Switch to **Watch** mode
+1. Keep the broadcast running and switch to **Watch** mode, or open the app in a second tab
 2. Enter the same room name
 3. Click **Connect**
+
+The mode switch hides the inactive panel without unmounting it, so an active publisher remains connected while you configure the viewer.
 
 ## Architecture
 
@@ -131,7 +133,7 @@ This app uses Cloudflare's public MoQ Draft 14 relay:
 https://draft-14.cloudflare.mediaoverquic.com
 ```
 
-Broadcast paths follow the format: `{room-name}/broadcast.hang`
+Draft 14 does not use the provisioned relay tokens required by Cloudflare's Draft 16 endpoint. Broadcast paths follow `{room-name}/broadcast.hang`; choose a sufficiently unique room name to avoid collisions on the shared public relay.
 
 ## Adding React Router
 
@@ -147,6 +149,8 @@ The current app uses a simple mode toggle. To add routing:
 
 - [MoQ Documentation](https://moq.dev)
 - [Cloudflare MoQ](https://blog.cloudflare.com/moq/)
+- [Cloudflare MoQ relay provisioning](https://blog.cloudflare.com/moq-relays/)
+- [Cloudflare MoQ API](https://developers.cloudflare.com/api/resources/moq/)
 - [moq-dev/moq](https://github.com/moq-dev/moq) — Reference implementation
 - [WebTransport API](https://developer.mozilla.org/en-US/docs/Web/API/WebTransport_API)
 - [WebCodecs API](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API)

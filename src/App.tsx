@@ -13,7 +13,7 @@ function App() {
 			<header className="app-header">
 				<h1>MoQ Live Broadcast</h1>
 				<p className="subtitle">
-					Media over QUIC — Draft 14 via Cloudflare
+					Media over QUIC - Draft 14 via Cloudflare
 				</p>
 				<div className="mode-toggle">
 					<button
@@ -34,7 +34,12 @@ function App() {
 			</header>
 
 			<main className="app-main">
-				{mode === "broadcast" ? <Broadcaster /> : <Viewer />}
+				<div hidden={mode !== "broadcast"}>
+					<Broadcaster />
+				</div>
+				<div hidden={mode !== "view"}>
+					<Viewer />
+				</div>
 			</main>
 
 			<footer className="app-footer">

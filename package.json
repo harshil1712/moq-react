@@ -7,13 +7,14 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "vitest run --config vitest.config.ts --passWithNoTests",
     "preview": "npm run build && vite preview",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@moq/publish": "^0.2.12",
-    "@moq/watch": "^0.2.15",
+    "@moq/publish": "^0.4.2",
+    "@moq/watch": "^0.4.3",
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
   },
@@ -31,6 +32,7 @@
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",
+    "vitest": "^4.1.10",
     "wrangler": "^4.100.0"
   }
 }
